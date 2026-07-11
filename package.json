@@ -1,0 +1,17 @@
+{
+  "name": "mdlinks-check",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Check relative links in Markdown files.",
+  "author": "Gavin Mercer",
+  "license": "MIT",
+  "scripts": {
+    "start": "node --experimental-strip-types src/cli.ts",
+    "check": "node --experimental-strip-types --check src/cli.ts",
+    "test": "node --experimental-strip-types --test tests/linkcheck.test.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
