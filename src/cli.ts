@@ -3,6 +3,7 @@ import { checkInputs, DEFAULT_EXTENSIONS } from './linkcheck.ts';
 
 type CliOptions = {
   ignorePrefixes: string[];
+  extensions: Set<string>;
   help: boolean;
   version: boolean;
   inputs: string[];
@@ -14,6 +15,7 @@ Check relative links in Markdown files.
 
 Options:
   --ignore <prefix>   Comma-separated target prefixes to skip. Repeatable.
+  --ext <list>        Comma-separated Markdown extensions. Default: .md,.markdown
   --help, -h          Show this help.
   --version, -v       Show the package version.
 
@@ -33,12 +35,18 @@ export function parseCliArgs(argv: string[]): CliOptions {
     allowPositionals: true,
     options: {
       ignore: { type: 'string', multiple: true, default: [] },
+      ext: { type: 'string', multiple: true, default: [] },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
     },
   });
+  const extValues = splitList(parsed.values.ext as string[]);
+  const extensions = extValues.length > 0
+    ? new Set(extValues.map((value) => (value.startsWith('.') ? value.toLowerCase() : `.${value.toLowerCase()}`)))
+    : DEFAULT_EXTENSIONS;
   return {
     ignorePrefixes: splitList(parsed.values.ignore as string[]),
+    extensions,
     help: parsed.values.help as boolean,
     version: parsed.values.version as boolean,
     inputs: parsed.positionals,
@@ -74,7 +82,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   try {
     const summary = await checkInputs(options.inputs, {
       ignorePrefixes: options.ignorePrefixes,
-      extensions: DEFAULT_EXTENSIONS,
+      extensions: options.extensions,
     });
     for (const issue of summary.issues) console.log(formatIssue(issue));
     const fileWord = summary.filesScanned === 1 ? 'file' : 'files';
